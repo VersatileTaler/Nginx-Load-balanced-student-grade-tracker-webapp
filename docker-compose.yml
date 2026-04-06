@@ -1,0 +1,76 @@
+version: "3.8"
+
+networks:
+  grade-network:
+    driver: bridge
+
+services:
+
+  # ─────────────────────────────
+  # Flask Instance 1
+  # ─────────────────────────────
+  flask-app-1:
+    build: .
+    container_name: flask-app-1
+    restart: always
+    environment:
+      - INSTANCE_ID=1
+    networks:
+      - grade-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ─────────────────────────────
+  # Flask Instance 2
+  # ─────────────────────────────
+  flask-app-2:
+    build: .
+    container_name: flask-app-2
+    restart: always
+    environment:
+      - INSTANCE_ID=2
+    networks:
+      - grade-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ─────────────────────────────
+  # Flask Instance 3
+  # ─────────────────────────────
+  flask-app-3:
+    build: .
+    container_name: flask-app-3
+    restart: always
+    environment:
+      - INSTANCE_ID=3
+    networks:
+      - grade-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ─────────────────────────────
+  # Nginx Load Balancer
+  # ─────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-lb
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - grade-network
+    depends_on:
+      - flask-app-1
+      - flask-app-2
+      - flask-app-3
